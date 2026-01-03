@@ -1,0 +1,54 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} - Happy Ninja Store{% endblock %}
+
+{% block content %}
+<div class="product-page" style="max-width: 1200px; margin: 40px auto; padding: 0 20px;">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" style="margin-bottom: 30px; font-size: 14px; color: #666;">
+        <a href="{% url 'product_list' %}" style="color: #2c5aa0; text-decoration: none;">Shop</a> ›
+        <span>{{ category.name }}</span>
+    </nav>
+
+    <!-- Category Header -->
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="font-size: 42px; font-weight: bold; color: #2c5aa0; margin-bottom: 15px;">{{ category.name }}</h1>
+        {% if category.description %}
+        <p style="font-size: 18px; color: #555; max-width: 800px; margin: 0 auto; line-height: 1.6;">
+            {{ category.description|linebreaks }}
+        </p>
+        {% endif %}
+    </div>
+
+    <!-- Products Grid -->
+    {% if products %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px;">
+        {% for product in products %}
+        <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); text-align: center; transition: transform 0.3s ease;">
+            <a href="{{ product.get_absolute_url }}">
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 280px; object-fit: cover;">
+            </a>
+            <div style="padding: 15px;">
+                <h3 style="margin: 10px 0; font-size: 18px;">
+                    <a href="{{ product.get_absolute_url }}" style="color: #333; text-decoration: none;">{{ product.name }}</a>
+                </h3>
+                <p style="font-size: 14px; color: #666; margin-bottom: 10px;">{{ product.category.name }}</p>
+                <p style="font-size: 14px; color: #555; margin-bottom: 15px; min-height: 45px;">
+                    {{ product.overview|truncatewords:20|default:"No description available" }}
+                </p>
+                <a href="{{ product.get_absolute_url }}" style="background: #2c5aa0; color: white; padding: 10px 20px; border-radius: 30px; text-decoration: none; font-weight: bold; display: inline-block;">
+                    View Details
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; color: #666; font-size: 18px; padding: 50px 0;">
+        No products available in this category yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

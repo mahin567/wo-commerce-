@@ -1,0 +1,9 @@
+<div class="product-summary">
+    <p class="price">${{ product.price }}</p>
+    <p>{{ product.overview|linebreaks }}</p>
+    
+    <form action="{% url 'cart_add' product.id %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="add-to-cart-btn">Add to cart</button>
+    </form>
+</div>

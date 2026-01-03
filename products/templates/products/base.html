@@ -1,0 +1,250 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Happy Ninja Store{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'products/css/style.css' %}">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f8f9fa; }
+        .cart-count {
+            background: #2c5aa0;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-left: 8px;
+        }
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #000;
+            color: #fff;
+            padding: 15px 30px;
+        }
+        .logo a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .nav a {
+            color: #fff;
+            text-decoration: none;
+            margin: 0 20px;
+            font-weight: 500;
+        }
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+        .category-select {
+            padding: 14px 20px;
+            border: none;
+            background: #f8f9fa;
+            color: #333;
+            font-size: 15px;
+            cursor: pointer;
+            appearance: none;
+            border-radius: 30px;
+            min-width: 180px;
+            background-image: url('data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"%3E%3Cpolygon points=\"6,9 1,4 11,4\" fill=\"%23333\"/%3E%3C/svg%3E');
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+        }
+        .search-input-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 300px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 14px 50px 14px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+        }
+        #search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white !important;
+            border: 1px solid #ddd !important;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            max-height: 500px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            color: #333 !important;
+        }
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: #333;
+            border-bottom: 1px solid #eee;
+        }
+        .search-result-item:hover {
+            background: #f8f9fa;
+        }
+        .search-result-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        .search-result-item .info {
+            flex: 1;
+        }
+        .search-result-item .name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .search-result-item .category {
+            color: #2c5aa0;
+            font-size: 13px;
+        }
+        .search-result-item .desc {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="{% url 'product_list' %}">Happy Ninja Store</a>
+            </div>
+
+            <nav>
+                <a href="{% url 'product_list' %}">SHOP</a>
+                <a href="{% url 'cart_detail' %}">CART <span class="cart-count">{% if request.session.cart %}{{ request.session.cart|length }}{% else %}0{% endif %}</span></a>
+                <a href="{% url 'dashboard' %}">DASHBOARD</a>
+            </nav>
+
+            <div class="search-wrapper">
+                <!-- Category Select - NOW SHOWS NAMES & CONNECTED -->
+                <select id="category-filter" class="category-select">
+                    <option value="">SELECT CATEGORY</option>
+                    {% for category in categories %}
+                        <option value="{% url 'category_detail' category.slug %}">
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <div class="search-input-wrapper">
+                    <input type="text" id="search-input" placeholder="Search..." autocomplete="off" class="search-input">
+
+                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+
+                    <div id="search-results"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="margin:40px auto;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer style="background:#000; color:#aaa; text-align:center; padding:40px; margin-top:100px;">
+        © 2025 Happy Ninja Store
+    </footer>
+
+    <!-- JavaScript: Category Redirect + Your existing search -->
+    <script>
+    // Category Select Redirect - FIXED to show names and redirect
+    document.getElementById('category-filter').addEventListener('change', function() {
+        const url = this.value;
+        if (url) {
+            window.location.href = url;
+        }
+    });
+
+    // Your existing search script (unchanged)
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('search-input');
+        const resultsBox = document.getElementById('search-results');
+
+        let timeout;
+
+        input.addEventListener('input', function() {
+            clearTimeout(timeout);
+            const query = this.value.trim();
+
+            if (query.length < 2) {
+                resultsBox.style.display = 'none';
+                return;
+            }
+
+            resultsBox.innerHTML = '';
+            resultsBox.style.display = 'block';
+
+            timeout = setTimeout(() => {
+                fetch(`/ajax-search/?q=${encodeURIComponent(query)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.results || data.results.length === 0) {
+                            resultsBox.innerHTML = '<div style="padding:20px; color:#777; text-align:center;">No products found</div>';
+                            return;
+                        }
+
+                        data.results.forEach(p => {
+                            const item = document.createElement('a');
+                            item.href = p.url;
+                            item.className = 'search-result-item';
+
+                            const img = p.image || 'https://via.placeholder.com/50?text=Img';
+                            let short = p.overview || 'No description';
+                            if (short.length > 80) short = short.substring(0, 80) + '...';
+
+                            item.innerHTML = `
+                                <img src="${img}" alt="${p.name}">
+                                <div class="info">
+                                    <div class="name">${p.name}</div>
+                                    <div class="category">${p.category}</div>
+                                    <div class="desc">${short}</div>
+                                </div>
+                            `;
+                            resultsBox.appendChild(item);
+                        });
+                    })
+                    .catch(() => {
+                        resultsBox.innerHTML = '<div style="padding:20px; color:red; text-align:center;">Error loading results</div>';
+                    });
+            }, 300);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!input.contains(e.target) && !resultsBox.contains(e.target)) {
+                resultsBox.style.display = 'none';
+            }
+        });
+    });
+    </script>
+</body>
+</html>
